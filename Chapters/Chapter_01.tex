@@ -1,0 +1,109 @@
+\chapter{Introduction}
+\label{chap:intro}
+
+This chapter sets out why rules so often fail at the point of application, and how robotics can help close that gap. It first defines the implementation gap and the loop we use to close it. It then presents the motivation from two settings, a warehouse and the road, followed by the aim, the research questions and the expected contributions. It ends with an outline of the remaining chapters.
+
+\section{The Implementation Gap}
+\label{sec:gap}
+Rules are written once but must be applied millions of times. A speed limit, a customs procedure and a warehouse put-away rule all share the same weakness. Each depends on someone noticing what happened, recording it correctly, checking it against the rule and acting on the result. When any of these steps is skipped, delayed or owned by nobody, the rule exists on paper but not in practice. We call this distance between a written rule and its everyday application the \emph{implementation gap}. Andrews, Pritchett and Woolcock describe a similar pattern in public institutions, where reforms often change how a system looks without changing what it does \cite{Andrews2017}.
+
+The gap is rarely caused by a missing rule. It is caused by missing sensing, missing records and missing follow-up. These are exactly the capabilities that robots, software agents and connected sensors provide. A robot can observe the same place every hour, log what it saw with a timestamp, and trigger a response without waiting for a person to notice.
+
+\section{The Compliance Loop}
+\label{sec:loop}
+We model every rule as a loop with six steps, shown in Figure~\ref{fig:loop}. A \emph{rule} defines what should happen. The system must \emph{sense} what actually happened, \emph{record} it with its time and source, \emph{check} the record against the rule, \emph{respond} when they differ, and \emph{hold accountable} the owner of each step. When a failure is not answered within a set time, it escalates to the next owner.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  lstep/.style={draw=ink, line width=0.6pt, rounded corners=9pt, minimum width=27mm, minimum height=10mm, align=center, font=\small\sffamily, top color=white, bottom color=accentwash},
+  lfirst/.style={lstep, draw=accent, top color=accentsoft, bottom color=accent, text=white, font=\small\sffamily\bfseries},
+  flow/.style={-{Stealth[length=2.6mm]}, line width=0.9pt, accent},
+  spoke/.style={densely dashed, ink!45, line width=0.5pt}]
+\node[circle, minimum size=33mm, draw=ink, line width=0.6pt, inner color=white, outer color=accentwash, align=center, font=\small\sffamily] (core) at (0,0) {\textbf{One shared}\\\textbf{record}\\[-1pt]{\footnotesize task graph}};
+\foreach \ang/\nm/\lbl/\sty in {90/r/Rule/lfirst, 30/s/Sense/lstep, -30/rec/Record/lstep, -90/c/Check/lstep, -150/resp/Respond/lstep, 150/h/{Hold\\accountable}/lstep}
+  \node[\sty] (\nm) at (\ang:44mm) {\lbl};
+\foreach \nm in {r,s,rec,c,resp,h} \draw[spoke] (core) -- (\nm);
+\draw[flow] (r) to[bend left=18] (s);
+\draw[flow] (s) to[bend left=18] (rec);
+\draw[flow] (rec) to[bend left=18] (c);
+\draw[flow] (c) to[bend left=18] (resp);
+\draw[flow] (resp) to[bend left=18] (h);
+\draw[flow, dashed] (h) to[bend left=18] node[pos=0.45, above left=-1mm, font=\scriptsize\sffamily, ink!75, align=right] {repeats;\\unanswered failures\\escalate} (r);
+\end{tikzpicture}
+\caption{The compliance loop that each testbed runs. Every step reads from and writes to one shared record.}
+\label{fig:loop}
+\end{figure}
+
+The loop is small enough to run in one warehouse and general enough to run across a city. This is why we study it in stages. We see the work as three circles. The largest, and the focus of the thesis, is a city in which robots, sensors and records connect so that rules apply themselves at scale. A warehouse and the road are the smaller circles. They let us test the loop in practice before it reaches a city.
+
+\section{Motivation and Problem Statement}
+\label{sec:motivation}
+
+\subsection{The Road}
+Road traffic crashes kill about 1.19 million people each year, and they are the leading cause of death for children and young people aged 5 to 29 \cite{WHO2023}. The rules that prevent most of these deaths already exist. What differs between countries is how consistently those rules are applied.
+
+Dubai shows that the gap can close. Its road deaths fell from 21.7 to 1.8 per 100{,}000 people between 2007 and 2024 \cite{WAM2025}. Dubai Police now uses \ac{AI} to detect several traffic violations automatically \cite{GulfNews2025}. Dubai also aims to make 25\% of all trips autonomous by 2030, with an expected 12\% fall in traffic accidents \cite{DubaiAutonomous}. At the federal level, the UAE's Zero Government Bureaucracy Programme set out to remove at least 2{,}000 government procedures and cut about half of their time \cite{GulfNews2024}. By early 2026, it had removed more than 4{,}000 procedures and cut service delivery times by more than 70\% \cite{KT2026}. Dubai's government had already become fully paperless in 2021 \cite{KT2021}.
+
+Egypt shows the cost when the gap stays open. In 2024, road crashes in Egypt killed 5{,}260 people and injured 76{,}362, according to official statistics \cite{CAPMAS2024}. In 2026, after the fire on the Warraq Ring Road, the Egyptian cabinet announced twelve road-safety decisions. We independently mapped those decisions onto the compliance loop and added an escalation chain. The exercise showed which steps had a clear owner and which had none. Missing owners, not missing rules, were the weakest point.
+
+\subsection{The Warehouse}
+The same pattern appears at a smaller scale inside a warehouse. The author works in operations and logistics for a growing e-commerce company. Inbound shipments arrive in bulk, often more than a thousand units at a time. Each unit passes through quality control, goods receipt, put-away and bin assignment before a sales order can draw on it.
+
+At every handover, the record and reality can drift apart. A carton is miscounted. A bin is mislabelled. A step has no owner, so it waits. Each of these is a small version of the gap a city faces. A warehouse is therefore a safe and measurable place to test the loop. It has clear rules, frequent events, defined owners and a direct cost when records drift.
+
+We picture the warehouse as a beehive. Every handover is monitored by software and hardware. Every agent can act on what it sees, and every action is visible to the others. In a colony of social insects, no single member sees the whole picture. Each one reacts to signals that others leave in the shared environment, such as a trail or a partly built structure. The colony still behaves as one. Grass\'e called this indirect coordination \emph{stigmergy} \cite{Grasse1959}. Swarm intelligence research later turned it into methods for robots and software \cite{Bonabeau1999}. In our warehouse, the shared record plays the role of those signals. A scan, a late task or a moved item is a signal. The next agent, a person, a software agent or a sensor, picks it up and responds. Everything is interconnected, so a drift in one place is seen and answered in another.
+
+In this setting the agents are people, software and sensors, not robots. We think of the warehouse as Dubai in miniature. What we saw in Dubai, where a city runs its rules as a loop, can be scaled down to one company's operations. There it is small enough to try, watch and fix. Once it holds at that size, it can be scaled back out to the road and the city.
+
+We already run a version of this loop in our day-to-day work, in both software and hardware. In software, meetings turn into tasks on one shared map, each with an owner and a time. In hardware, places carry labels that can be scanned, and we are adding sensors that log items when they move. Together they show that the loop can run every day, with people, software and devices sharing one record.
+
+This layer is also where robotics begins. A label that a person scans today is a landmark that a robot can read tomorrow. A sensor event and a robot's report are the same kind of record: what happened, where, when and who acted. Robots therefore join the warehouse loop as new agents writing to the same graph, not as a separate system.
+
+Robotics is already changing warehouses. Fleets of mobile robots that bring shelves to workers have run at the scale of hundreds of robots per site \cite{Wurman2008}. Dubai's Robotics and Automation Programme aims for robotics to contribute 9\% of the emirate's GDP before 2032, with 200{,}000 robots across services, logistics and industry \cite{DubaiRobotics}. Robots at that scale will need to share one picture of the world, divide work fairly and leave records that can be checked. Scout Ahead treats the warehouse graph as the layer that robots will later join.
+
+\subsection{From Fiction to Reality}
+Splitting work across many small devices is an old idea in fiction. In the television series \emph{Silicon Valley}, a start-up's data survives the loss of its server because copies have spread across a network of smart fridges, which together act as one distributed store \cite{SiliconValley2017}. A distributed-systems researcher judged the fridge plot unlikely as shown, while calling the peer-to-peer idea behind it sound \cite{Northeastern2017}. The sound part is real. Fog computing moves storage and computation from a distant data centre to many devices near the edge of the network, close to where data is produced \cite{Bonomi2012}. Scout Ahead relies on the same principle. No single computer holds the whole loop. Each agent senses, stores and acts locally, and the shared record joins them.
+
+Dubai offers a second bridge between imagination and reality. Targets such as a fully paperless government were met \cite{KT2021}, and others, such as a quarter of all trips being autonomous by 2030, are now stated policy \cite{DubaiAutonomous}. We take this as a working premise. A system in which rules apply themselves can move from vision to routine when sensing, records and ownership are designed together.
+
+\subsection{Problem Statement}
+Current systems tend to solve one part of the loop at a time. Task allocation methods assign work, but rarely record it in a form that can be audited. Localisation and mapping methods tell a robot where it is, but rarely link that position to a rule. Monitoring tools check records, but rely on people to collect them. As a result, there is no single framework in which heterogeneous agents, from people and software to sensors and robots, sense, record, check and respond as one system, with every step owned and time-stamped.
+
+\section{Aim}
+\label{sec:aim}
+This thesis aims to design, implement and evaluate Scout Ahead, a framework for closing the implementation gap with heterogeneous agents: people, software agents, sensors and robots. In Scout Ahead, all agents share one record, a task graph. They divide the work between them and log every action with its time. The framework starts in a warehouse, where people, \ac{AI} agents and sensors share the graph and no robots are needed. It then extends to the road and the city, where aerial and ground robots join the same graph. A drone scouts ahead to survey an area, and a ground robot acts where it is needed. This stage runs first in simulation and digital twins, then with real data.
+
+The aim grows out of \emph{Dubai-ing the System}, our self-started study of how Egypt could adopt the Dubai model. In that model, rules apply themselves and every failure reaches a named owner. Dubai-ing the System is not a utopia. It does not assume perfect people or perfect machines. It assumes a routine in which every miss is sensed, recorded and answered, and a record that shows who answered it. The UAE's results suggest that such a routine can be built \cite{KT2021, KT2026}. Scout Ahead asks what robots, sensors and learning systems add to it.
+
+\section{Research Questions}
+\label{sec:rqs}
+We address three research questions.
+\begin{description}
+\item[RQ1.] How should a city-scale system divide tasks between many agents with different abilities, including people, software, sensors and robots?
+\item[RQ2.] How can a team of aerial and ground robots build and maintain one shared, consistent map, and locate itself within it accurately enough to tie every recorded event to a place, when \ac{GPS} is degraded or absent, such as indoors or between tall buildings, and while the environment keeps changing?
+\item[RQ3.] How can the system measure compliance and response automatically, so that a rule's effect can be checked? And how can it learn from its own record to become proactive, predicting likely failures and raising them before they happen, while a person stays in control of every action?
+\end{description}
+
+\section{Expected Contributions}
+\label{sec:contributions}
+We expect the thesis to make five contributions.
+\begin{enumerate}
+\item A formal model of the compliance loop, in which each step has an owner, a time limit and an escalation path.
+\item A task allocation method for heterogeneous agents, from people and software to aerial and ground robots, that also produces an auditable record of who did what, and when.
+\item A warehouse testbed, Dubai in miniature, in which people, \ac{AI} agents and sensors share one task graph and run the loop every day in software and hardware, ready for robots to join.
+\item A road testbed in simulation and digital twins that measures speeding, crashes and response times against stated rules.
+\item A proactive layer that learns from the shared record to predict likely failures and raise them early, with a human owner approving each response.
+\end{enumerate}
+
+\section{Thesis Outline}
+\label{sec:outline}
+The remainder of this thesis is structured as follows.
+\begin{itemize}
+\item \textbf{Chapter~\ref{chap:background} (Background and Literature Review)} covers runtime monitoring, multi-robot task allocation, hierarchical task network planning, localisation without \ac{GPS}, air--ground robot teams, warehouse automation, shared records as graphs, digital twins, automated road enforcement, learning from records, edge and fog computing, and ethics.
+\item \textbf{Chapter~\ref{chap:plan} (Research Plan: The UAE, 2027)} sets out where and when the work will be done, and the papers we aim to publish.
+\item \textbf{Chapter~4 (Method)} will present the Scout Ahead architecture and the formal model of the compliance loop.
+\item \textbf{Chapter~5 (Warehouse Testbed)} will evaluate the framework on the shared task graph and asset tracking.
+\item \textbf{Chapter~6 (Road Testbed)} will evaluate compliance and response measurement in simulation and digital twins.
+\item \textbf{Chapter~7 (Conclusion and Future Work)} will summarise the findings and the path from testbeds to a city.
+\end{itemize}

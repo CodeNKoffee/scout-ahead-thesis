@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph Agents["Agents that read from and write to one task graph"]
+    direction LR
+    P[People] ~~~ A[AI agents] ~~~ Se[Sensors] ~~~ Ro[Robots: UAV and UGV]
+  end
+  subgraph Loop["The compliance loop"]
+    direction LR
+    R[Rule] --> S[Sense] --> Rec[Record] --> C[Check] --> Resp[Respond] --> H[Hold accountable]
+  end
+  Agents --> Loop

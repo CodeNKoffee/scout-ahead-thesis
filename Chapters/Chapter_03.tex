@@ -1,0 +1,40 @@
+\chapter{Research Plan: The UAE, 2027}
+\label{chap:plan}
+
+This chapter sets out where and when the work will be done, and how we plan to share it. We plan to carry out the research in the UAE from 2027, in Abu Dhabi or Dubai. The chapter explains why, gives a timeline, and lists the papers we aim to publish.
+
+\section{Why the UAE}
+\label{sec:whyuae}
+The UAE has turned several of the outcomes this thesis studies into stated targets. Dubai aims for a quarter of all trips to be autonomous by 2030 \cite{DubaiAutonomous}. Its Robotics and Automation Programme aims for 200{,}000 robots across services, logistics and industry \cite{DubaiRobotics}. Dubai Police already uses \ac{AI} to detect several traffic violations automatically \cite{GulfNews2025}. The UAE has removed more than 4{,}000 government procedures \cite{KT2026}, and its road deaths fell by 74\% between 2011 and 2025 \cite{GulfNews2026}.
+
+Each of these targets names an outcome. Scout Ahead asks how to measure the loop behind it, step by step, with an owner and a time at each step. The UAE is therefore a natural place to test the framework. It is also where \emph{Dubai-ing the System} began.
+
+\section{Timeline}
+\label{sec:timeline}
+Table~\ref{tab:timeline} shows the plan. Each phase ends with something that can be checked: a model, a testbed or a paper.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{12mm}p{30mm}p{52mm}p{36mm}@{}}
+\toprule
+\textbf{Phase} & \textbf{Period} & \textbf{Focus} & \textbf{Output} \\
+\midrule
+0 & Now to Aug 2027 & Formal model of the loop; warehouse record in daily use & Position paper on the compliance loop \\
+1 & Sep 2027 to Jan 2028 & RQ1: task allocation over the shared graph, in simulation & Method chapter; workshop paper \\
+2 & Feb to Aug 2028 & RQ2: shared mapping for aerial and ground robots; road digital twin & Road testbed in simulation \\
+3 & Sep 2028 to Jan 2029 & RQ3: measurement and the proactive layer, in both testbeds & Evaluation in both testbeds \\
+4 & Feb to Jun 2029 & Writing up & Thesis; journal submission \\
+\bottomrule
+\end{tabular}
+\caption{Research plan from 2027.}
+\label{tab:timeline}
+\end{table}
+
+\section{Publishing the Work}
+\label{sec:publishing}
+This document is a proposal, and we also aim to publish the work as research papers. We plan three, one for each research question. The first presents the compliance loop as a formal model, with the warehouse record as a case. The second covers task allocation and shared mapping for heterogeneous agents. The third covers how the loop is measured and how it learns to act early. We aim to submit them to peer-reviewed venues in robotics and automation. The text and code stay open, as in this repository.
+
+\section{Data and Permissions}
+\label{sec:data}
+The loop is only as good as its record, and records describe people. We therefore follow three rules. Data from any company or public body is used only with written permission. Only the data a rule needs is collected, in line with Section~\ref{sec:ethics}. Where permission is not available, we use synthetic data and public datasets, and say so in the results.

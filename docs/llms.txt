@@ -1,0 +1,10 @@
+# Scout Ahead
+
+> A research proposal for a planned MSc thesis in robotics, by Hatem Soliman. People, AI agents, sensors and robots share one task graph that runs a six-step loop: rule, sense, record, check, respond, hold accountable. The warehouse testbed uses people, AI agents and sensors. Drones and ground robots join on the road and in the city. It grows out of Dubai-ing the System, a self-started study of how Egypt could adopt the Dubai model, where rules apply themselves and failures reach a named owner.
+
+- [Project site](https://scout-ahead.hatemsoliman.dev/)
+- [Proposal (PDF)](https://scout-ahead.hatemsoliman.dev/Scout_Ahead_Closing_the_Implementation_Gap.pdf)
+- [Source and wiki](https://github.com/CodeNKoffee/scout-ahead-thesis)
+- [Reading list](https://github.com/CodeNKoffee/scout-ahead-thesis/wiki/Reading-List)
+
+Status: Chapters 1 to 3 are written, including a research plan for the UAE from 2027. We aim to publish the work as research papers. Not a submitted or examined thesis. Code: MIT. Text: CC BY 4.0.

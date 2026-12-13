@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scout Ahead: closing the implementation gap, the Dubai way</title>
+<meta name="description" content="Scout Ahead is a research proposal for an MSc in robotics. People, AI agents, sensors and robots share one record and run every rule as a loop, as Dubai does.">
+<meta name="theme-color" content="#E8553C">
+<link rel="canonical" href="https://scout-ahead.hatemsoliman.dev/">
+<link rel="alternate" hreflang="en" href="https://scout-ahead.hatemsoliman.dev/">
+<link rel="alternate" hreflang="x-default" href="https://scout-ahead.hatemsoliman.dev/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/great-vibes.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="article">
+<meta property="og:title" content="Scout Ahead">
+<meta property="og:description" content="Rules that run themselves, from warehouse to city. A research proposal grown from Dubai-ing the System.">
+<meta property="og:url" content="https://scout-ahead.hatemsoliman.dev/">
+<meta property="og:image" content="https://scout-ahead.hatemsoliman.dev/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scout Ahead">
+<meta name="twitter:description" content="Rules that run themselves, from warehouse to city. A research proposal grown from Dubai-ing the System.">
+<meta name="twitter:image" content="https://scout-ahead.hatemsoliman.dev/og.png">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "ScholarlyArticle",
+ "name": "Scout Ahead: A Multi-Robot Framework for Closing the Implementation Gap, from Warehouses to Cities",
+ "alternativeName": "Scout Ahead",
+ "description": "A research proposal for a planned MSc thesis in robotics. People, AI agents, sensors and robots share one task graph that runs the compliance loop. It grows out of Dubai-ing the System, a study of how Egypt could adopt the Dubai model.",
+ "author": {"@type": "Person", "name": "Hatem Soliman", "url": "https://hatemsoliman.dev"},
+ "datePublished": "2026-12-13",
+ "dateModified": "2026-12-13",
+ "version": "1.5.0",
+ "inLanguage": "en",
+ "isAccessibleForFree": true,
+ "license": "https://creativecommons.org/licenses/by/4.0/",
+ "codeRepository": "https://github.com/CodeNKoffee/scout-ahead-thesis",
+ "url": "https://scout-ahead.hatemsoliman.dev/",
+ "image": "https://scout-ahead.hatemsoliman.dev/og.png",
+ "keywords": ["robotics", "multi-robot systems", "task allocation", "knowledge graphs", "smart cities", "implementation gap", "robot ethics", "Dubai model"]
+}</script>
+<style>
+@font-face{font-family:"Great Vibes";src:url(fonts/great-vibes.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-800.woff2) format("woff2");font-weight:800;font-display:swap}
+
+:root{
+  --bg:#f4f4f4; --paper:#fff; --ink:#161616; --ink-2:#8a8a8a; --muted:#5f5f5f; --line:#ececec; --soft:#f2f2f2;
+  --accent:#E8553C; --accent-ink:#c23f28; --accent-soft:#F7B6A3; --accent-wash:#FDECE6;
+  --night:#111; --night-2:#1d1d1d; --night-ink:#f3f3f3; --night-muted:#a5a5a5;
+  --radius:28px; color-scheme:light;
+  --ease:cubic-bezier(.22,1,.36,1); --gut:clamp(16px,5vw,64px);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b0b0b; --paper:#151515; --ink:#f1f1f1; --ink-2:#7a7a7a; --muted:#a8a8a8; --line:#262626; --soft:#1c1c1c;
+  --accent:#FF6A4D; --accent-ink:#ff8a72; --accent-soft:#8a3a2b; --accent-wash:#2a1612;
+  --night:#1f1f1f; --night-2:#2a2a2a; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+p a,li a,.link{color:var(--accent-ink);text-decoration-thickness:1px;text-underline-offset:3px}
+img,svg{max-width:100%}
+.frame{max-width:1180px;margin:12px auto;background:var(--paper);border-radius:var(--radius);overflow:clip}
+.wrap{padding:0 var(--gut)}
+section,[id]{scroll-margin-top:88px}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:var(--paper);padding:8px 12px;z-index:9}
+
+/* Nav */
+nav{display:flex;align-items:center;gap:16px;padding:22px 0}
+.top{position:sticky;top:0;z-index:20;margin:0 calc(-1*var(--gut));padding:16px var(--gut);background:color-mix(in srgb,var(--paper) 84%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);transition:box-shadow .4s var(--ease),padding .4s var(--ease)}
+.top.scrolled{box-shadow:0 1px 0 var(--line),0 12px 30px -22px rgba(0,0,0,.35);padding-top:10px;padding-bottom:10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;text-decoration:none;letter-spacing:-.01em}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:22px;margin-left:auto;font-size:.92rem;font-weight:500}
+.links a{text-decoration:none;opacity:.85;position:relative;padding:6px 0;transition:opacity .3s var(--ease),color .3s var(--ease)}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
+.links a:hover{opacity:1;color:var(--accent-ink)}.links a:hover::after,.links a.active::after{transform:scaleX(1);transform-origin:left}
+.menu{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;position:relative;transition:background .3s var(--ease),transform .3s var(--ease)}
+.menu:active{transform:scale(.94)}
+.menu i{position:absolute;left:13px;right:13px;height:2px;border-radius:2px;background:currentColor;transition:transform .45s var(--ease),top .45s var(--ease)}
+.menu i:first-child{top:17px}.menu i:last-child{top:25px}
+.menu[aria-expanded="true"] i:first-child{top:21px;transform:rotate(45deg)}.menu[aria-expanded="true"] i:last-child{top:21px;transform:rotate(-45deg)}
+.mnav{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.mnav>div{overflow:hidden;display:flex;flex-direction:column}
+.mnav a{padding:12px 2px;border-bottom:1px solid var(--line);text-decoration:none;font-weight:600;opacity:0;transform:translateY(-6px);transition:opacity .4s var(--ease),transform .4s var(--ease),color .3s}
+.mnav.open{grid-template-rows:1fr}.mnav.open a{opacity:1;transform:none}
+.mnav.open a:nth-child(2){transition-delay:.04s}.mnav.open a:nth-child(3){transition-delay:.08s}.mnav.open a:nth-child(4){transition-delay:.12s}.mnav.open a:nth-child(5){transition-delay:.16s}
+.mnav a:hover{color:var(--accent-ink)}
+.actions{display:flex;gap:10px;margin-left:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;font:600 .92rem/1 Inter,sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;transition:transform .45s var(--ease),box-shadow .45s var(--ease),background .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgba(0,0,0,.35)}
+.btn:active{transform:translateY(0) scale(.97);transition-duration:.12s}
+.btn.accent:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px;transition:outline-offset .2s var(--ease)}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.light{background:#fff;border-color:#fff;color:#111}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.02fr 1fr;align-items:center;gap:24px;padding:28px 0 56px}
+h1{font-size:clamp(2.3rem,5.4vw,4.1rem);line-height:1.04;letter-spacing:-.035em;font-weight:800;margin:0 0 22px}
+.pill{display:inline-block;vertical-align:-.08em;width:1.7em;height:.86em;border-radius:1em;background:var(--accent);position:relative;margin:0 .08em;box-shadow:inset 0 0 0 2px var(--ink)}
+.pill::before{content:"";position:absolute;top:.09em;left:.09em;width:.68em;height:.68em;border-radius:50%;background:#fff;box-shadow:-.18em 0 .24em var(--accent-soft);animation:toggle 3.6s ease-in-out infinite}
+.pill::after{content:"";position:absolute;top:50%;left:.3em;width:0;height:0;border-left:.2em solid #fff;border-top:.13em solid transparent;border-bottom:.13em solid transparent;transform:translateY(-50%);opacity:.95}
+@keyframes toggle{0%,30%{transform:translateX(0)}50%,80%{transform:translateX(.84em)}100%{transform:translateX(0)}}
+.lede{font-size:1.08rem;color:var(--muted);max-width:30em;margin:0 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.meta{margin-top:22px;font-size:.82rem;color:var(--ink-2)}
+.hero-art{width:100%;height:auto;display:block}
+.hero-art .float{animation:float 7s ease-in-out infinite}
+.hero-art .f2{animation-delay:-2s}.hero-art .f3{animation-delay:-4s}.hero-art .f4{animation-delay:-1s}.hero-art .f5{animation-delay:-3s}
+@keyframes float{50%{translate:0 -8px}}
+.hero-art .swash{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 2.4s .3s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero-art .i-dot{animation:pulse 2.8s ease-in-out infinite;transform-origin:428px 44px}
+@keyframes pulse{50%{transform:scale(1.25)}}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:0 0 72px}
+.stat{background:var(--paper);padding:22px 24px;transition:background .4s var(--ease)}
+.stat:hover{background:var(--accent-wash)}
+.stat b{display:block;font-size:clamp(1.7rem,3.4vw,2.4rem);letter-spacing:-.03em;line-height:1.1}
+.stat b em{font-style:normal;color:var(--accent)}
+.stat span{display:block;font-size:.88rem;color:var(--muted);margin-top:6px}
+.stat a{font-size:.76rem;color:var(--ink-2)}
+
+/* Feature rows */
+.row{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(24px,5vw,64px);border-radius:var(--radius);padding:clamp(24px,4vw,48px);margin:0 0 28px}
+.row.soft{background:var(--soft)}
+.row.night{background:var(--night);color:var(--night-ink)}
+.row.night .muted{color:var(--night-muted)}
+.row.flip .art{order:2}
+.eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 10px}
+.night .eyebrow{color:var(--accent)}
+h2{font-size:clamp(1.6rem,3.2vw,2.3rem);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;font-weight:750}
+h3{font-size:1.02rem;line-height:1.3;margin:12px 0 6px;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.row p{margin:0 0 12px}
+.art svg{width:100%;height:auto;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px;padding:0;list-style:none}
+.chips li{transition:transform .4s var(--ease);font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
+.chips li:nth-child(1){background:var(--accent);border-color:var(--accent);color:#fff}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.mini div{background:var(--night-2);border-radius:16px;padding:16px}
+.mini b{display:block;font-size:1.5rem;letter-spacing:-.02em;color:#fff}
+.mini span{font-size:.84rem;color:var(--night-muted)}
+
+/* Steps grid */
+.section{padding:56px 0 24px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:28px}
+.step{padding:22px;border-radius:20px;transition:background .45s var(--ease),box-shadow .45s var(--ease),transform .45s var(--ease)}
+.step svg{transition:transform .5s var(--ease)}
+.step:hover svg{transform:translateY(-3px) rotate(-4deg)}
+.step:hover,.step:focus-within{background:var(--paper);box-shadow:0 18px 40px -24px rgba(0,0,0,.35);transform:translateY(-4px)}
+.step svg{width:40px;height:40px}
+.step p{margin:0;font-size:.9rem;color:var(--muted)}
+.num{display:block;font-size:.75rem;color:var(--ink-2);font-weight:600;margin-bottom:6px}
+
+/* Where */
+.where{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.card{border:1px solid var(--line);border-radius:22px;padding:26px;background:var(--paper);transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .4s var(--ease)}
+.card:hover{transform:translateY(-4px);box-shadow:0 24px 48px -30px rgba(0,0,0,.4);border-color:var(--accent-soft)}
+.card ul{margin:10px 0 0;padding-left:18px;color:var(--muted)}
+.card li{margin:4px 0}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--accent-wash);color:var(--accent-ink)}
+
+/* Questions */
+.qs{margin-top:20px;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 2px;font-weight:600;min-height:44px;transition:color .3s var(--ease)}
+summary:hover{color:var(--accent-ink)}
+.acc{overflow:hidden}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--ink-2);display:grid;place-items:center;font-weight:400;transition:transform .5s var(--ease),background .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease)}
+details.is-open summary::after,details[open]:not(.js-acc) summary::after{transform:rotate(45deg);background:var(--accent);border-color:var(--accent);color:#fff}
+details p{margin:0 0 18px;color:var(--muted);max-width:46em}
+
+/* Read */
+.read{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;background:var(--night);color:var(--night-ink);border-radius:var(--radius);padding:clamp(24px,4vw,52px);margin:56px 0 28px;position:relative;overflow:hidden}
+.read::before{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(var(--accent),transparent 70%);opacity:.35}
+.bar{height:8px;border-radius:9px;background:var(--night-2);overflow:hidden;margin:18px 0 8px}
+.bar i{display:block;height:100%;width:42.9%;background:var(--accent);border-radius:9px}
+.doc{background:#fff;color:#111;border-radius:22px;padding:26px;position:relative;z-index:1;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);transition:transform .6s var(--ease)}
+.doc:hover{transform:translateY(-4px) rotate(-.4deg)}
+.bar i{transform-origin:left;transition:transform 1.4s .3s var(--ease)}
+.js .read:not(.in) .bar i{transform:scaleX(0)}
+.doc h3{font-size:1.25rem;margin:0 0 10px}
+.doc ul{padding-left:18px;margin:0 0 18px;color:#555;font-size:.92rem}
+.doc .price{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.doc .price b{font-size:2rem;letter-spacing:-.03em;line-height:1}
+.doc .price small{color:#777;font-size:.8rem}
+
+/* Reading + footer */
+.reading{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+.reading li{padding:12px 0;border-bottom:1px solid var(--line);font-size:.94rem;transition:padding .4s var(--ease),border-color .4s var(--ease)}
+.reading li:hover{padding-left:8px;border-color:var(--accent-soft)}
+a{transition:color .3s var(--ease),text-decoration-color .3s var(--ease)}
+.reading small{display:block;color:var(--ink-2)}
+footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:36px 0 40px;margin-top:40px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+footer nav{padding:0;gap:18px;flex-wrap:wrap}
+footer nav a{text-decoration:none}footer nav a:hover{color:var(--accent-ink)}
+
+/* The trip */
+.trip-story{margin:22px 0 6px;padding:0;list-style:none;border-left:2px solid var(--night-2)}
+.trip-story li{position:relative;padding:0 0 14px 18px;font-size:.92rem;color:var(--night-muted)}
+.trip-story li::before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--night);border:2px solid var(--accent)}
+.trip-story b{color:#fff;font-weight:600;display:block}
+.trip{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone{position:relative;width:min(100%,325px);aspect-ratio:325/578;border-radius:30px;padding:8px;background:#000;box-shadow:0 0 0 1px #333,0 40px 80px -40px rgba(232,85,60,.55)}
+.phone>*{width:100%;height:100%;border:0;border-radius:23px;display:block}
+.phone iframe{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);opacity:0;transition:opacity .8s var(--ease)}.phone iframe.ready{opacity:1}
+.poster{position:relative;cursor:pointer;padding:0;overflow:hidden;background:none;color:#fff;font:inherit;text-align:left}
+.poster svg{position:absolute;inset:0;width:100%;height:100%;transition:transform 1.2s var(--ease)}
+.poster:hover svg{transform:scale(1.04)}
+.poster .play{position:absolute;left:50%;top:44%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:var(--accent);display:grid;place-items:center;box-shadow:0 0 0 0 rgba(232,85,60,.6);animation:ring 2.4s var(--ease) infinite;transition:transform .45s var(--ease)}
+.poster:hover .play{transform:scale(1.08)}
+.poster .play::after{content:"";margin-left:5px;border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+@keyframes ring{70%{box-shadow:0 0 0 22px rgba(232,85,60,0)}100%{box-shadow:0 0 0 0 rgba(232,85,60,0)}}
+.poster .cap{position:absolute;left:18px;right:18px;bottom:20px;font-size:.9rem;line-height:1.4}
+.poster .cap b{display:block;font-size:1.05rem;margin-bottom:4px}
+.poster .cap small{display:block;margin-top:8px;font-size:.72rem;color:#cfcfcf}
+.trip figcaption{font-size:.82rem;color:var(--night-muted);text-align:center}
+.trip figcaption a{color:var(--accent)}
+
+/* Motion: reveal on scroll */
+.js [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease) var(--d,0s),transform .9s var(--ease) var(--d,0s)}
+.js [data-reveal].in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .links{display:none}
+  .menu{display:inline-block}
+  .actions{margin-left:auto}
+  .hero{grid-template-columns:1fr;padding-top:8px}
+  .hero .art{order:-1;margin:0 -8px}
+  .row,.read{grid-template-columns:1fr}
+  .row.flip .art{order:0}
+  .steps{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  :root{--radius:22px}
+  .frame{margin:0;border-radius:0}
+  .actions .btn.ghost{display:none}
+  .btn{padding:0 16px}
+  .stats{grid-template-columns:1fr}
+  .steps,.where,.reading,.mini{grid-template-columns:1fr}
+  .step{padding:16px 4px}
+  .cta .btn{flex:1 1 auto}
+}
+@media (max-width:360px){nav .btn{padding:0 12px;font-size:.84rem}.logo{font-size:.98rem}}
+.logo,.btn{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js [data-reveal]{opacity:1;transform:none}.bar i{transform:none}.hero-art .swash{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="frame">
+<div class="wrap">
+<header class="top" id="top-bar">
+<nav aria-label="Main">
+  <a class="logo" href="#top" aria-label="Scout Ahead, home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 10.5v11L16 29 3 21.5v-11z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 20c4-1 6-9 10-9 2 0 3 2 4 3" fill="none" stroke="#E8553C" stroke-width="2.4" stroke-linecap="round"/><circle cx="23" cy="14" r="2.4" fill="#E8553C"/></svg>
+    Scout Ahead
+  </a>
+  <div class="links">
+    <a href="#idea">The idea</a>
+    <a href="#dubai">Dubai-ing the System</a>
+    <a href="#loop">The loop</a>
+    <a href="#reading">Reading</a>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="https://github.com/CodeNKoffee/scout-ahead-thesis">GitHub</a>
+    <a class="btn accent" href="Scout_Ahead_Closing_the_Implementation_Gap.pdf">Read the PDF</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open the menu"><i></i><i></i></button>
+  </div>
+</nav>
+<div class="mnav" id="mnav"><div>
+  <a href="#idea">The idea</a>
+  <a href="#dubai">Dubai-ing the System</a>
+  <a href="#loop">The loop</a>
+  <a href="#reading">Reading</a>
+  <a href="https://github.com/CodeNKoffee/scout-ahead-thesis">GitHub</a>
+</div></div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div>
+    <p class="eyebrow" data-reveal>Research proposal · MSc in Robotics</p>
+    <h1 data-reveal style="--d:.08s">Rules that run <span class="pill" aria-hidden="true"></span> themselves, from warehouse to city</h1>
+    <p class="lede" data-reveal style="--d:.16s">Scout Ahead grows out of <strong>Dubai-ing the System</strong>. People, AI agents, sensors and robots share one record. Together they run every rule as a loop, until it is applied every time.</p>
+    <div class="cta" data-reveal style="--d:.24s">
+      <a class="btn dark" href="Scout_Ahead_Closing_the_Implementation_Gap.pdf">Read the proposal</a>
+      <a class="btn" href="#loop">See the loop</a>
+    </div>
+    <p class="meta" data-reveal style="--d:.3s">Version 1.5.0 · 32 pages · Text under CC BY 4.0</p>
+  </div>
+  <div class="art" data-reveal style="--d:.12s">
+<svg class="hero-art" viewBox="0 0 640 540" role="img" aria-labelledby="art-t art-d">
+  <title id="art-t">Dubai, written by hand</title>
+  <desc id="art-d">The word Dubai in script. Burj Khalifa forms the letter i and the line flows on into the sail of Burj Al Arab. Below it, a tilted plane carries the shared task graph, with floating cards for sensing, recording and checking.</desc>
+  <defs>
+    <linearGradient id="g-tower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="var(--accent)"/>
+      <stop offset="1" stop-color="var(--accent-soft)"/>
+    </linearGradient>
+    <linearGradient id="g-sail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="var(--accent-soft)" stop-opacity=".2"/>
+      <stop offset="1" stop-color="var(--accent)" stop-opacity=".85"/>
+    </linearGradient>
+    <linearGradient id="g-cyl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="var(--accent)" stop-opacity=".55"/>
+      <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="g-glow"><stop offset="0" stop-color="var(--accent)" stop-opacity=".55"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient>
+    <pattern id="p-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="var(--line)" stroke-width="1"/></pattern>
+  </defs>
+
+  <!-- The shared record: a tilted plane with the task graph -->
+  <g transform="translate(320 368) scale(.74) matrix(.866 .5 -.866 .5 0 0)">
+    <rect x="-200" y="-200" width="400" height="400" rx="26" fill="var(--accent-wash)" transform="translate(14 14)"/>
+    <rect x="-200" y="-200" width="400" height="400" rx="26" fill="var(--paper)" stroke="var(--ink)" vector-effect="non-scaling-stroke"/>
+    <rect x="-180" y="-180" width="360" height="360" rx="14" fill="url(#p-grid)" opacity=".9"/>
+    <g fill="none" stroke="var(--ink-2)" stroke-dasharray="4 5" vector-effect="non-scaling-stroke">
+      <path d="M-140 120 L-40 60 L60 110 L140 20 M-40 60 L-60 -70 L80 -120 M60 110 L80 -120" vector-effect="non-scaling-stroke"/>
+    </g>
+    <g fill="var(--paper)" stroke="var(--ink)" stroke-width="1.4">
+      <circle cx="-140" cy="120" r="9" vector-effect="non-scaling-stroke"/>
+      <circle cx="-40" cy="60" r="11" fill="var(--accent)" vector-effect="non-scaling-stroke"/>
+      <circle cx="60" cy="110" r="9" vector-effect="non-scaling-stroke"/>
+      <circle cx="140" cy="20" r="9" vector-effect="non-scaling-stroke"/>
+      <circle cx="-60" cy="-70" r="9" vector-effect="non-scaling-stroke"/>
+      <circle cx="80" cy="-120" r="11" fill="var(--accent)" vector-effect="non-scaling-stroke"/>
+    </g>
+  </g>
+
+  <!-- Water line of the Gulf -->
+  <path class="swash" d="M70 352 C 170 336, 260 366, 360 350 S 540 334, 600 352" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Dubai, by hand: Duba + Burj Khalifa as the i -->
+  <text x="40" y="330" font-family="'Great Vibes', cursive" font-size="168" fill="var(--ink)">Duba</text>
+
+  <!-- Burj Khalifa: stepped tiers, spire, and the dot of the i -->
+  <g class="khalifa">
+    <circle cx="428" cy="44" r="26" fill="url(#g-glow)"/>
+    <path d="M412 332 L412 268 L415 268 L415 214 L418 214 L418 168 L421 168 L421 128 L424 128 L424 98 L426 98 L427 58 L429 58 L430 98 L432 98 L432 128 L435 128 L435 168 L438 168 L438 214 L441 214 L441 268 L444 268 L444 332 Z"
+      fill="url(#g-tower)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M428 330 V70" stroke="var(--paper)" stroke-width=".9" opacity=".8"/>
+    <circle class="i-dot" cx="428" cy="44" r="6.5" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.3"/>
+  </g>
+
+  <!-- The stroke runs on from the tower base into Burj Al Arab -->
+  <path d="M444 326 C 470 334, 496 334, 520 326" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Burj Al Arab: mast, sail with bands, helipad -->
+  <g class="alarab">
+    <path d="M522 330 C 592 314, 598 222, 530 162 L 526 330 Z" fill="url(#g-sail)"/>
+    <path d="M522 330 C 592 314, 598 222, 530 162" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+    <path d="M524 332 C 519 270, 520 200, 532 140" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+    <g stroke="var(--ink)" stroke-width=".9" opacity=".7">
+      <path d="M523 304 L570 298"/><path d="M522 278 L577 272"/><path d="M522 252 L577 246"/><path d="M522 226 L570 220"/><path d="M523 200 L556 196"/><path d="M525 178 L541 176"/>
+    </g>
+    <ellipse cx="507" cy="214" rx="13" ry="3.4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/>
+    <path d="M521 214 L520 214" stroke="var(--ink)" stroke-width="1.3"/>
+  </g>
+
+  <!-- Floating cards: sense, record, check, respond -->
+  <g class="float f1" transform="translate(560 96) matrix(.866 .5 -.866 .5 0 0)">
+    <rect x="-46" y="-30" width="92" height="60" rx="10" fill="var(--paper)" stroke="var(--ink)" vector-effect="non-scaling-stroke"/>
+    <ellipse cx="0" cy="0" rx="18" ry="10" fill="none" stroke="var(--ink)" vector-effect="non-scaling-stroke"/>
+    <circle cx="0" cy="0" r="5" fill="var(--accent)"/>
+  </g>
+  <g class="float f2" transform="translate(96 120) matrix(.866 .5 -.866 .5 0 0)">
+    <rect x="-44" y="-28" width="88" height="56" rx="10" fill="var(--paper)" stroke="var(--ink)" vector-effect="non-scaling-stroke"/>
+    <path d="M-26 -10 H20 M-26 2 H10 M-26 14 H24" stroke="var(--ink-2)" vector-effect="non-scaling-stroke"/>
+  </g>
+  <g class="float f3" transform="translate(214 486) matrix(.866 .5 -.866 .5 0 0)">
+    <rect x="-30" y="-24" width="60" height="48" rx="9" fill="var(--paper)" stroke="var(--ink)" vector-effect="non-scaling-stroke"/>
+    <path d="M-14 -2 L-4 10 L16 -12" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  </g>
+  <g class="float f4" transform="translate(82 452) matrix(.866 .5 -.866 .5 0 0)">
+    <rect x="-42" y="-28" width="84" height="56" rx="10" fill="var(--paper)" stroke="var(--ink)" vector-effect="non-scaling-stroke"/>
+    <g fill="var(--ink)"><rect x="-26" y="-16" width="12" height="12"/><rect x="-26" y="4" width="12" height="12"/><rect x="-6" y="-16" width="12" height="12"/><rect x="14" y="4" width="10" height="10" fill="var(--accent)"/></g>
+  </g>
+
+  <!-- A drone scouting ahead -->
+  <g class="float f5" transform="translate(256 70)">
+    <path d="M-26 -6 L26 6 M-26 6 L26 -6" stroke="var(--ink)" stroke-width="1.6"/>
+    <ellipse cx="-28" cy="-7" rx="11" ry="3" fill="none" stroke="var(--ink)"/><ellipse cx="28" cy="7" rx="11" ry="3" fill="none" stroke="var(--ink)"/>
+    <ellipse cx="-28" cy="7" rx="11" ry="3" fill="none" stroke="var(--ink)"/><ellipse cx="28" cy="-7" rx="11" ry="3" fill="none" stroke="var(--ink)"/>
+    <rect x="-9" y="-5" width="18" height="10" rx="4" fill="var(--accent)" stroke="var(--ink)"/>
+    <path d="M0 10 L-30 60 M0 10 L30 60" stroke="var(--accent)" stroke-dasharray="2 4" opacity=".7"/>
+  </g>
+
+  <!-- Data store cylinders -->
+  <g transform="translate(588 456)">
+    <rect x="-34" y="-30" width="68" height="56" fill="url(#g-cyl)"/>
+    <ellipse cx="0" cy="26" rx="34" ry="12" fill="var(--accent-wash)"/>
+    <ellipse cx="0" cy="-30" rx="34" ry="12" fill="var(--accent)"/>
+    <path d="M0 -30 L34 -30 A34 12 0 0 1 10 -18.5 Z" fill="var(--accent-soft)"/>
+  </g>
+  <g transform="translate(512 500)">
+    <rect x="-20" y="-14" width="40" height="30" fill="var(--line)"/>
+    <ellipse cx="0" cy="16" rx="20" ry="7" fill="var(--line)"/>
+    <ellipse cx="0" cy="-14" rx="20" ry="7" fill="var(--ink-2)"/>
+    <path d="M0 -14 L0 -21 A20 7 0 0 1 20 -14 Z" fill="var(--paper)"/>
+  </g>
+</svg>
+  </div>
+</section>
+
+<section class="stats" data-reveal aria-label="How the UAE closed its gap">
+  <div class="stat"><b><em>4,000+</em></b><span>government procedures removed in the UAE.</span><a href="https://www.khaleejtimes.com/uae/uae-eliminates-government-procedures-unlocks-dh1-billion">Khaleej Times, 2026</a></div>
+  <div class="stat"><b><em>74%</em> fewer</b><span>road deaths in the UAE, 2011 to 2025.</span><a href="https://gulfnews.com/uae/transport/how-uae-cut-traffic-deaths-by-74-per-cent-between-2011-and-2025-1.500673640">Gulf News, 2026</a></div>
+  <div class="stat"><b><em>0</em> paper</b><span>Dubai's government went paperless in 2021.</span><a href="https://www.khaleejtimes.com/uae/government/how-dubai-transformed-into-the-worlds-first-paperless-government">Khaleej Times, 2021</a></div>
+</section>
+
+<div class="row soft" id="idea" data-reveal>
+  <div class="art">
+    <svg viewBox="0 0 420 300" role="img" aria-label="A rule card on one side, the street on the other, and a gap between them">
+      <g transform="translate(120 150) matrix(.866 .5 -.866 .5 0 0)">
+        <rect x="-70" y="-90" width="140" height="180" rx="14" fill="var(--paper)" stroke="var(--ink)" vector-effect="non-scaling-stroke"/>
+        <path d="M-48 -60H40M-48 -36H28M-48 -12H44M-48 12H20" stroke="var(--ink-2)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        <rect x="-48" y="40" width="54" height="24" rx="6" fill="var(--accent)"/>
+      </g>
+      <g transform="translate(310 160) matrix(.866 .5 -.866 .5 0 0)">
+        <rect x="-60" y="-90" width="120" height="180" rx="14" fill="var(--paper)" stroke="var(--ink)" vector-effect="non-scaling-stroke"/>
+        <path d="M0 -84V84" stroke="var(--ink-2)" stroke-dasharray="10 10" vector-effect="non-scaling-stroke"/>
+        <rect x="-36" y="10" width="26" height="40" rx="6" fill="var(--ink)"/>
+        <rect x="12" y="-50" width="26" height="40" rx="6" fill="var(--accent-soft)"/>
+      </g>
+      <path d="M190 210 C 215 236, 245 236, 262 214" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="5 6" stroke-linecap="round"/>
+      <circle cx="226" cy="232" r="16" fill="var(--accent-wash)" stroke="var(--accent)"/>
+      <text x="226" y="238" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="16" fill="var(--accent-ink)">?</text>
+    </svg>
+  </div>
+  <div>
+    <p class="eyebrow">The implementation gap</p>
+    <h2>The rule is written. Is it applied, every time?</h2>
+    <p class="muted">A speed limit, a customs step and a warehouse put-away rule have one thing in common. Someone must notice, record, check and act. When one step has no owner, the rule lives on paper only.</p>
+    <p class="muted">We call that distance the implementation gap. Scout Ahead is about closing it.</p>
+  </div>
+</div>
+
+<div class="row night" id="dubai" data-reveal>
+  <div>
+    <p class="eyebrow">Where it comes from</p>
+    <h2>Dubai-ing the System</h2>
+    <p class="muted">It started with a trip. At the end of October 2026, we flew to Dubai for the Founding MENA x Replit hackathon. We built <a href="https://trykalila.com" style="color:var(--accent)">Kalila</a> there, an Arabic-first AI storyteller for children.</p>
+    <p class="muted">Between the build and the flight home, the city itself stood out. Rules applied themselves, every time.</p>
+    <p class="muted">We also trained at eyewa in Dubai and visited the facility. Seeing how everything runs there, step by step, stayed with us.</p>
+    <p class="muted">Back in Cairo, that became Dubai-ing the System: a self-started study of how Egypt could adopt the Dubai model.</p>
+    <ol class="trip-story">
+      <li><b>Landed at night</b>Dubai, end of October 2026.</li>
+      <li><b>Built by day</b>Founding MENA x Replit hackathon, 31 October.</li>
+      <li><b>Back in Cairo</b>Dubai-ing the System begins, November 2026.</li>
+      <li><b>Now</b>Scout Ahead takes the loop from roads to warehouses to cities, and asks what robots add.</li>
+    </ol>
+    <div class="mini">
+      <div><b>Automatic</b><span>Cameras and systems check the rule, not a queue of clerks.</span></div>
+      <div><b>Accountable</b><span>Every miss lands with a named owner and a deadline.</span></div>
+    </div>
+  </div>
+  <figure class="trip">
+    <div class="phone">
+      <button class="poster" type="button" data-video="https://www.tiktok.com/player/v1/7707058506406382869?autoplay=1&amp;loop=1&amp;music_info=1&amp;description=1&amp;rel=0" aria-label="Play the Dubai trip video from TikTok">
+        <svg viewBox="0 0 309 562" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140b1f"/><stop offset=".55" stop-color="#5a2233"/><stop offset=".8" stop-color="#E8553C"/><stop offset="1" stop-color="#f7b6a3"/></linearGradient>
+            <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1420"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient>
+          </defs>
+          <rect width="309" height="562" fill="url(#sky)"/>
+          <g fill="#fff" opacity=".7"><circle cx="40" cy="60" r="1.2"/><circle cx="120" cy="40" r="1"/><circle cx="250" cy="80" r="1.4"/><circle cx="200" cy="140" r="1"/><circle cx="70" cy="170" r="1"/><circle cx="280" cy="30" r="1"/></g>
+          <circle cx="232" cy="120" r="16" fill="#fde7dc" opacity=".9"/>
+          <g fill="#0f0a10">
+            <path d="M139 420V360h3v-34h3v-30h3v-26h3v-22h2l1-52h2l1 52h2v22h3v26h3v30h3v34h3v60z"/>
+            <path d="M215 420c38-6 42-60 4-96l-2 96z"/><path d="M213 422c-2-30-1-60 6-100" stroke="#0f0a10" stroke-width="3" fill="none"/>
+            <rect x="20" y="380" width="26" height="40"/><rect x="50" y="365" width="18" height="55"/><rect x="72" y="390" width="30" height="30"/><rect x="104" y="372" width="22" height="48"/><rect x="176" y="385" width="22" height="35"/><rect x="248" y="378" width="20" height="42"/><rect x="270" y="395" width="30" height="25"/>
+          </g>
+          <circle cx="153" cy="160" r="3" fill="#E8553C"/>
+          <rect y="420" width="309" height="142" fill="url(#sea)"/>
+          <path d="M0 432h309M30 450h200M80 468h180" stroke="#E8553C" stroke-opacity=".35"/>
+        </svg>
+        <span class="play" aria-hidden="true"></span>
+        <span class="cap"><b>Landed at night. Built by day.</b>Explored till the morning flight back.<small>Tap to play, with sound.</small></span>
+      </button>
+    </div>
+    <figcaption>The trip, on TikTok. <a href="https://www.tiktok.com/player/v1/7707058506406382869">Open on TikTok</a></figcaption>
+  </figure>
+</div>
+
+<section class="section" id="loop" data-reveal>
+  <p class="eyebrow">The loop</p>
+  <h2>Six steps, one shared record</h2>
+  <p class="muted" style="max-width:40em">Each rule becomes a loop. Every step has an owner and a time. People, software, sensors and robots log their work in one task graph, so nothing waits in someone's head.</p>
+  <div class="steps">
+    <div class="step" tabindex="0" data-reveal><span class="num">01</span>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="5" width="22" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 13h12M14 19h9M14 25h11" stroke="currentColor" stroke-width="1.6"/><circle cx="29" cy="31" r="5" fill="#E8553C"/></svg>
+      <h3>Rule</h3><p>Write the rule so a machine can check it, with an owner from day one.</p></div>
+    <div class="step" tabindex="0" data-reveal><span class="num">02</span>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 20s6-10 17-10 17 10 17 10-6 10-17 10S3 20 3 20z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="5" fill="#E8553C"/></svg>
+      <h3>Sense</h3><p>Sensors, cameras, scans and robots notice what happened, without waiting to be told.</p></div>
+    <div class="step" tabindex="0" data-reveal><span class="num">03</span>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 28 20 12l10 16M10 28h20" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="12" r="4" fill="#E8553C"/><circle cx="10" cy="28" r="4" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><circle cx="30" cy="28" r="4" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/></svg>
+      <h3>Record</h3><p>Every event lands in one task graph: who, what, where and when.</p></div>
+    <div class="step" tabindex="0" data-reveal><span class="num">04</span>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 20.5l5 5 9-11" fill="none" stroke="#E8553C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>Check</h3><p>The record is compared with the rule automatically, so a miss is visible in minutes.</p></div>
+    <div class="step" tabindex="0" data-reveal><span class="num">05</span>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 14 32 26M8 26 32 14" stroke="currentColor" stroke-width="1.6"/><ellipse cx="8" cy="14" rx="5" ry="2" fill="none" stroke="currentColor"/><ellipse cx="32" cy="26" rx="5" ry="2" fill="none" stroke="currentColor"/><ellipse cx="8" cy="26" rx="5" ry="2" fill="none" stroke="currentColor"/><ellipse cx="32" cy="14" rx="5" ry="2" fill="none" stroke="currentColor"/><rect x="15" y="17" width="10" height="6" rx="2" fill="#E8553C"/></svg>
+      <h3>Respond</h3><p>The nearest able agent acts: a person, a software agent, a drone or a ground robot.</p></div>
+    <div class="step" tabindex="0" data-reveal><span class="num">06</span>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 34c1-7 6-10 12-10s11 3 12 10" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="31" cy="9" r="5" fill="#E8553C"/></svg>
+      <h3>Hold accountable</h3><p>Each step keeps its owner and time, so results can be audited and improved.</p></div>
+  </div>
+</section>
+
+<section class="section" id="where" data-reveal>
+  <p class="eyebrow">Where it runs</p>
+  <h2>Dubai in miniature, then back out to the city</h2>
+  <p class="muted" style="max-width:40em">What we saw in Dubai runs a whole city as a loop. We scale it down to one company first, where it is small enough to try and fix. Then we scale it back out: the road, then the city.</p>
+  <div class="where">
+    <div class="card" data-reveal><span class="tag">Testbed 1 · Warehouse</span>
+      <h3>People, AI agents and sensors</h3>
+      <ul><li>Meetings turn into tasks on one shared map.</li><li>Every task has an owner and a time.</li><li>Software and hardware: scannable labels and sensors.</li><li>A scanned label today is a robot landmark tomorrow.</li><li>Like a beehive: every signal is picked up and answered.</li></ul>
+    </div>
+    <div class="card" data-reveal><span class="tag">Testbed 2 · Road and city</span>
+      <h3>Drones and ground robots join</h3>
+      <ul><li>Drones scout ahead and report what they see.</li><li>Ground robots map streets where GPS is unreliable.</li><li>Both write to the same task graph as people.</li><li>A city pilot comes only after the road works.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="questions" data-reveal>
+  <p class="eyebrow">Research questions</p>
+  <h2>What the thesis will answer</h2>
+  <div class="qs">
+    <details open><summary>How should a city-scale system divide tasks between many kinds of agents?</summary><div class="acc"><p>From people and software to sensors and robots. We study task allocation over one shared graph, so each task goes to the agent best placed to finish it.</p></div></details>
+    <details><summary>How can aerial and ground robots share one consistent map, and place every event on it, when GPS is degraded or absent?</summary><div class="acc"><p>Dense streets and indoor spaces break GPS, and cities change by the hour. We look at SLAM that keeps one shared map across drones and ground robots, so a place recorded by one means the same place to the other.</p></div></details>
+    <details><summary>How can the system measure compliance and response automatically, and learn to act before failures happen?</summary><div class="acc"><p>If every step is logged with an owner and a time, a rule's effect can be checked. The same record can teach the system to spot likely failures early and speak first, while a person approves each action. We draw on process mining and on proactive agents such as Claude Duet.</p></div></details>
+    <details><summary>Is this a submitted thesis?</summary><div class="acc"><p>No. It is a research proposal for a planned MSc thesis in robotics. Chapters 1 to 3 are written, including a research plan for the UAE from 2027; the rest is planned. We also aim to publish the work as a research paper.</p></div></details>
+    <details><summary>Can I help or reuse it?</summary><div class="acc"><p>Yes. The text is under CC BY 4.0 and the code under MIT. Read the <a href="https://github.com/CodeNKoffee/scout-ahead-thesis/blob/main/CONTRIBUTING.md">contributing guide</a> or open an <a href="https://github.com/CodeNKoffee/scout-ahead-thesis/issues">issue</a>.</p></div></details>
+  </div>
+</section>
+
+<section class="read" id="read" data-reveal aria-label="Read the proposal">
+  <div>
+    <p class="eyebrow">Read it</p>
+    <h2>The proposal, with clickable citations</h2>
+    <p style="color:var(--night-muted);margin:0">Three of seven chapters are written, including a research plan for the UAE from 2027. We aim to publish the work as research papers too.</p>
+    <div class="bar" role="img" aria-label="3 of 7 chapters written"><i></i></div>
+    <small style="color:var(--night-muted)">3 of 7 chapters written</small>
+  </div>
+  <div class="doc">
+    <h3>Scout Ahead, version 1.5.0</h3>
+    <ul>
+      <li>Introduction: the gap, the loop, the aim</li>
+      <li>Background: task allocation, SLAM, shared graphs, learning from records</li>
+      <li>Research plan: the UAE, 2027, and the papers to come</li>
+      <li>Ethics and accountability for robots in public</li>
+      <li>Further reading on how the UAE closed its gap</li>
+    </ul>
+    <div class="price"><div><b>32</b> <small>pages · PDF</small></div><a class="btn accent" href="Scout_Ahead_Closing_the_Implementation_Gap.pdf">Download</a></div>
+  </div>
+</section>
+
+<section class="section" id="reading" data-reveal>
+  <p class="eyebrow">Further reading</p>
+  <h2>How the UAE closed its gap, and robot ethics</h2>
+  <ul class="reading">
+    <li><a href="https://worldgovernmentssummit.org/observer/reports/detail/from-red-tape-to-opportunity--the-uae-s-transformative-journey-in-zeroing-government-bureaucracy-and-achieving-efficiency">From Red Tape to Opportunity</a><small>World Governments Summit, 2025</small></li>
+    <li><a href="https://www.khaleejtimes.com/uae/uae-eliminates-government-procedures-unlocks-dh1-billion">UAE eliminates 4,000 government procedures</a><small>Khaleej Times, 2026</small></li>
+    <li><a href="https://www.khaleejtimes.com/uae/government/how-dubai-transformed-into-the-worlds-first-paperless-government">How Dubai became the world's first paperless government</a><small>Khaleej Times, 2021</small></li>
+    <li><a href="https://gulfnews.com/uae/transport/how-uae-cut-traffic-deaths-by-74-per-cent-between-2011-and-2025-1.500673640">How UAE cut traffic deaths by 74 per cent</a><small>Gulf News, 2026</small></li>
+    <li><a href="https://bsc.hks.harvard.edu/publications/building-state-capability-evidence-analysis-action">Building State Capability</a><small>Andrews, Pritchett and Woolcock, 2017</small></li>
+    <li><a href="https://plato.stanford.edu/archives/spr2026/entries/ethics-ai/">Ethics of Artificial Intelligence and Robotics</a><small>Stanford Encyclopedia of Philosophy</small></li>
+  </ul>
+  <p class="muted" style="font-size:.9rem;margin-top:16px">The full list is in Appendix B of the proposal.</p>
+</section>
+</main>
+
+<footer>
+  <span>A research proposal by <a class="link" href="https://hatemsoliman.dev">Hatem Soliman</a>. Not a submitted or examined thesis.</span>
+  <nav aria-label="Footer">
+    <a href="https://github.com/CodeNKoffee/scout-ahead-thesis">GitHub</a>
+    <a href="https://github.com/CodeNKoffee/scout-ahead-thesis/wiki">Wiki</a>
+    <a href="https://github.com/CodeNKoffee/scout-ahead-thesis/blob/main/CHANGELOG.md">Changelog</a>
+    <a href="https://github.com/CodeNKoffee/scout-ahead-thesis/blob/main/LICENSE-TEXT.md">CC BY 4.0</a>
+  </nav>
+</footer>
+</div>
+</div>
+<script>
+(() => {
+  const d = document.documentElement;
+  d.classList.add('js');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = 'cubic-bezier(.22,1,.36,1)';
+
+  // Reveal on scroll
+  const items = document.querySelectorAll('[data-reveal]');
+  if (calm || !('IntersectionObserver' in window)) items.forEach(e => e.classList.add('in'));
+  else {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    items.forEach(e => io.observe(e));
+  }
+
+  // Sticky bar shadow and active link
+  const bar = document.getElementById('top-bar');
+  const onScroll = () => bar.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const links = [...document.querySelectorAll('.links a')];
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(l => l.classList.toggle('active', l.hash === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  ['idea', 'dubai', 'loop', 'reading'].forEach(id => { const el = document.getElementById(id); if (el) spy.observe(el); });
+
+  // Mobile menu
+  const btn = document.querySelector('.menu'), panel = document.getElementById('mnav');
+  const setMenu = open => { btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', open ? 'Close the menu' : 'Open the menu'); panel.classList.toggle('open', open); };
+  btn.addEventListener('click', () => setMenu(btn.getAttribute('aria-expanded') !== 'true'));
+  panel.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+  // Accordions that open and close smoothly
+  document.querySelectorAll('details').forEach(det => {
+    det.classList.add('js-acc');
+    if (det.open) det.classList.add('is-open');
+    const sum = det.querySelector('summary'), body = det.querySelector('.acc');
+    let anim;
+    sum.addEventListener('click', e => {
+      e.preventDefault();
+      if (anim) anim.cancel();
+      const opening = !det.classList.contains('is-open');
+      det.classList.toggle('is-open', opening);
+      if (opening) det.open = true;
+      if (calm) { det.open = opening; return; }
+      const h = body.scrollHeight;
+      anim = body.animate(
+        opening ? [{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }] : [{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
+        { duration: 480, easing: ease });
+      anim.onfinish = () => { anim = null; if (!opening) det.open = false; };
+    });
+  });
+
+  // TikTok trip video: loads on tap, plays with sound and on a loop
+  const TT = 'https://www.tiktok.com';
+  document.querySelectorAll('[data-video]').forEach(poster => {
+    let f;
+    const load = () => {
+      if (f) return;
+      f = document.createElement('iframe');
+      f.src = poster.dataset.video;
+      f.title = 'Dubai trip video on TikTok';
+      f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture; web-share';
+      f.allowFullscreen = true;
+      const show = () => { f.classList.add('ready'); setTimeout(() => poster.remove(), 800); };
+      f.addEventListener('load', () => setTimeout(show, 400));
+      poster.parentNode.appendChild(f);
+    };
+    const send = (type, value) => f && f.contentWindow && f.contentWindow.postMessage({ 'x-tiktok-player': true, type, value }, TT);
+    addEventListener('message', e => {
+      if (e.origin !== TT || !f || e.source !== f.contentWindow || !e.data) return;
+      const { type, value } = e.data;
+      if (type === 'onPlayerReady') { send('unMute'); send('play'); }
+      if (type === 'onStateChange' && value === 0) { send('seekTo', 0); send('play'); } // repeat, in case loop is ignored
+    });
+    poster.addEventListener('click', load);
+  });
+})();
+</script>
+</body>
+</html>

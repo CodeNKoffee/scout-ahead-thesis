@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Open the project site
+    url: https://scout-ahead.hatemsoliman.dev
+    about: Read the proposal and the reading list first.
+  - name: Read the wiki
+    url: https://github.com/CodeNKoffee/scout-ahead-thesis/wiki
+    about: The reading list and the idea in short.
+  - name: Report a security problem privately
+    url: https://github.com/CodeNKoffee/scout-ahead-thesis/security/advisories/new
+    about: Please do not post security problems in public issues.
+  - name: Contributing guide
+    url: https://github.com/CodeNKoffee/scout-ahead-thesis/blob/main/CONTRIBUTING.md
+    about: How to build the PDF, what we accept and how releases work.

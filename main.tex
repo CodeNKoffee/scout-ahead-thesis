@@ -1,0 +1,35 @@
+%% Scout Ahead: research proposal
+%% memoir class, IEEE references.
+\documentclass[12pt,oneside,openany]{memoir}
+\input{thesis-preamble}
+
+\newcommand{\thesisauthor}{Hatem Soliman}
+\newcommand{\thesistitle}{Scout Ahead: A Multi-Robot Framework for Closing the Implementation Gap, from Warehouses to Cities}
+\newcommand{\thesisshorttitle}{Scout Ahead}
+\newcommand{\degree}{Master of Science}
+\newcommand{\nameofprogram}{Robotics}
+\newcommand{\documentstatus}{Research proposal}
+\newcommand{\proposalyear}{2026}
+
+\begin{document}
+\frontmatter
+\input{private/frontpage}
+\input{private/declarationpage}
+\input{Chapters/Abstract}
+\input{private/toc-lot-lof}
+\input{Chapters/List_of_Abbreviations}
+
+\mainmatter
+\pagestyle{headings}
+\include{Chapters/Chapter_01}
+\include{Chapters/Chapter_02}
+\include{Chapters/Chapter_03}
+
+\renewcommand*{\bibname}{References}
+\bibliographystyle{unsrtnat}
+\bibliography{bibliography/references}
+
+\appendix
+\include{Chapters/Appendix_A}
+\include{Chapters/Appendix_B}
+\end{document}

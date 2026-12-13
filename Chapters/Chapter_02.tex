@@ -1,0 +1,86 @@
+\chapter{Background and Literature Review}
+\label{chap:background}
+
+This chapter provides the foundation for the Scout Ahead framework. It follows the compliance loop of Section~\ref{sec:loop}. It first reviews how a system can check records against rules at run time. It then covers how work is divided between robots, how tasks are decomposed, and how robots locate themselves without \ac{GPS}. It continues with air--ground robot teams, warehouse automation, shared records as graphs, edge and fog computing, and digital twins. It then covers automated road enforcement, how a system can learn from its own record to act early, and the ethics of such systems. A final section summarises the gap that this thesis addresses.
+
+\section{Checking Rules at Run Time}
+\label{sec:rv}
+The \emph{check} step of the loop compares what happened with what should have happened. In computer science, this is studied as runtime verification. Leucker and Schallhart describe it as checking whether a run of a system satisfies or violates a correctness property \cite{Leucker2009}. Unlike model checking, which explores all possible behaviours in advance, runtime verification observes one actual execution. It therefore scales to large systems, at the cost of judging only what was observed.
+
+This trade-off matters for physical systems. A rule can only be checked if the relevant events were sensed and recorded. Runtime verification assumes a complete trace of events. In a warehouse or on a road, the trace is produced by sensors that can miss events or report them late. A central question for this thesis is therefore how robots should collect the trace, not only how it should be checked.
+
+\section{Multi-Robot Task Allocation}
+\label{sec:mrta}
+The \emph{sense} and \emph{respond} steps require many agents to share work. In the warehouse these are people, software and sensors. On the road and in the city they include robots. \acf{MRTA} asks which robot should perform which task, and when. Gerkey and Matari\'c proposed a widely used taxonomy along three axes \cite{Gerkey2004}. Robots can perform a single task or several at once. Tasks can need a single robot or several. Assignment can be instantaneous, using only current information, or time-extended, planning a schedule into the future. The simplest case, with single-task robots, single-robot tasks and instantaneous assignment, reduces to an optimal assignment problem that can be solved in polynomial time. Time-extended variants, which are needed for routing and scheduling, are NP-hard \cite{Gerkey2004}.
+
+Later surveys group the solution methods into optimisation-based, market-based and behaviour-based approaches \cite{Khamis2015}. Market-based methods let robots bid for tasks. The \acf{CBBA} is a decentralised example. Each robot builds a bundle of tasks, and the robots agree on a conflict-free assignment through local communication, even when they start with different views of the situation \cite{Choi2009}. Decentralisation suits a city, where no single computer can see every robot at once.
+
+Optimisation-based methods use heuristics when exact solutions are too slow. Simulated annealing, introduced for combinatorial optimisation by Kirkpatrick et al.\ \cite{Kirkpatrick1983}, accepts worse solutions with a probability that falls over time, which helps it escape local optima. In a course on optimisation for multi-cooperative systems, the author's team formulated task allocation and routing for several underwater vehicles, taking ocean currents into account, and is solving it with simulated annealing and other metaheuristics. That project is the starting point for RQ1.
+
+Most \ac{MRTA} work optimises cost or time. Few methods treat the \emph{record} of the assignment as an output in its own right. For the compliance loop, it is not enough that a task was done. The system must be able to show which robot did it, when, and against which rule.
+
+\section{Hierarchical Task Network Planning}
+\label{sec:htn}
+Before tasks can be allocated, high-level goals must be broken into tasks. \acf{HTN} planning does this by recursively decomposing compound tasks into simpler subtasks, using methods that encode domain knowledge, until only primitive actions remain \cite{Erol1994, Georgievski2015}. Erol, Hendler and Nau showed that \ac{HTN} planning is strictly more expressive than classical STRIPS-style planning \cite{Erol1994}. Georgievski and Aiello surveyed its many variants and applications \cite{Georgievski2015}.
+
+The author's bachelor thesis integrated an \ac{HTN} planner into the Mind GRAF cognitive acting system, replacing the retrieval of static, predefined plans with goal-directed decomposition that can adapt and backtrack \cite{Soliman2026}. Scout Ahead builds on this experience. A rule such as ``every inbound unit is in a labelled bin within 24 hours'' can be decomposed into counting, receiving, put-away and verification tasks. Those tasks are then allocated across robots, as in Section~\ref{sec:mrta}.
+
+\section{Localisation and Mapping Without GPS}
+\label{sec:slam}
+A robot can only record where an event happened if it knows where it is. Outdoors, \ac{GNSS} such as \ac{GPS} usually provides position. Indoors, and between tall buildings, the signal is weak or reflected. Robots then rely on \acf{SLAM}, which builds a map of the environment while estimating the robot's position within it.
+
+Cadena et al.\ reviewed three decades of \ac{SLAM} research and argued that the field had entered a ``robust-perception age'', in which the open problems are long-term operation, changing environments and reliable failure detection \cite{Cadena2016}. ORB-SLAM3 is a widely used open-source system that supports monocular, stereo and RGB-D cameras, with and without inertial sensors, and can merge several maps \cite{Campos2021}.
+
+For Scout Ahead, two points matter. First, a city is a changing environment: roadworks, parked vehicles and crowds mean that a map made in the morning may be wrong by the evening. Second, several robots must agree on one shared map, so that a position recorded by a drone means the same place to a ground robot. RQ2 addresses both.
+
+\section{Air--Ground Robot Teams}
+\label{sec:airground}
+Aerial and ground robots have complementary strengths. A \acf{UAV} sees a wide area quickly but carries little and flies for a short time. A \acf{UGV} carries more and runs longer, but sees less. Tokekar et al.\ studied a team in precision agriculture in which the two cooperate: the \ac{UAV} surveys a field from above, and the \ac{UGV} visits the places where ground measurements are needed \cite{Tokekar2016}.
+
+Scout Ahead adopts this division of labour outside the warehouse. On the road, a drone scouts ahead: it surveys an area, such as a junction or a crash site, and finds where the record and reality differ. A ground robot then acts along routes that the drone has planned. The name of the framework comes from this pattern.
+
+\section{Warehouse Automation}
+\label{sec:warehouse}
+Warehouse operations follow a standard inbound sequence. An \acf{ASN} announces a shipment. Units are checked at quality control, recorded on a \acf{GRN}, put away and assigned to bins in a \acf{WMS}. Outbound orders then draw on that stock. Each step is a handover between a person, a system or a shelf.
+
+Mobile robots have changed the movement part of this sequence. Wurman, D'Andrea and Mountz described a system in which hundreds of cooperative robots carry shelving pods to stationary workers, so that people no longer walk to the goods \cite{Wurman2008}. That work focused on moving goods efficiently. Less attention has gone to the integrity of the record: whether the system's view of the stock matches the shelves, and who is responsible when it does not. That integrity is the focus of our warehouse testbed, where the record is kept by people, software and sensors rather than robots.
+
+\section{Shared Records as Graphs}
+\label{sec:graphs}
+For many agents to work as one, they need one place to read from and write to. Blackboard architectures provide this. Independent knowledge sources cooperate by reading and updating one shared data structure, and Hayes-Roth extended the idea to the control of problem solving itself \cite{HayesRoth1985}. Knowledge graphs offer a modern form of the same idea. Entities are stored as nodes and their relationships as edges, so that facts from different sources can be linked and queried together \cite{Hogan2021}.
+
+Scout Ahead uses this structure for its record. Tasks, people, places, assets and rules are nodes. Ownership, location, deadlines and dependencies are edges. A person, a software agent, a sensor or a robot can then add an event to the graph, and every other agent sees it.
+
+Social insects coordinate in a similar way. Grass\'e observed that termites respond to the state of the nest that others have left, rather than to direct instructions, and called this \emph{stigmergy} \cite{Grasse1959}. Bonabeau, Dorigo and Theraulaz showed how such indirect coordination can be turned into algorithms for artificial agents \cite{Bonabeau1999}. A shared graph is a stigmergic medium. Agents coordinate by reading and changing it, without a central controller giving every order.
+
+\section{Edge and Fog Computing}
+\label{sec:fog}
+A city-scale loop cannot send every reading to one data centre and wait for an answer. Bonomi et al.\ proposed fog computing, which extends the cloud towards the edge of the network so that storage and computation run on many devices close to where data is produced \cite{Bonomi2012}. This lowers delay and keeps working when links to the centre are slow. Popular culture has exaggerated the idea. In the series \emph{Silicon Valley}, a company's data spreads across a network of smart fridges \cite{SiliconValley2017}, a plot that a distributed-systems researcher described as unlikely in its details \cite{Northeastern2017}. The principle underneath is the one Scout Ahead needs. Drones, ground robots and fixed sensors should store and act on what they sense locally, and synchronise with the shared record when they can.
+
+\section{Digital Twins}
+\label{sec:twins}
+A digital twin is a virtual model of a physical system that is kept up to date with data from the real one. Tao et al.\ reviewed digital twins in industry and identified their use for monitoring, prediction and optimisation across the product and production life cycle \cite{Tao2019}. For this thesis, digital twins serve two roles. They let us test the loop safely before using real robots or real roads. They also provide the ``one picture'' that every robot and sensor shares.
+
+\section{Automated Enforcement and Road Safety}
+\label{sec:roads}
+On the road, automated enforcement is the oldest form of the compliance loop. A speed camera senses, records and triggers a response without an officer present. A Cochrane systematic review by Wilson et al.\ found that speed cameras are associated with fewer crashes, injuries and deaths near camera sites \cite{Wilson2010}.
+
+Newer systems extend this idea with \ac{AI}. Dubai Police has introduced a system that detects several traffic violations automatically \cite{GulfNews2025}. Dubai has also set a target for a quarter of all trips to be autonomous by 2030 \cite{DubaiAutonomous}. These systems show that sensing and checking can be automated at city scale. The remaining question, central to RQ3, is how to measure the full loop: not only whether a violation was detected, but whether the response happened, how fast, and who owned each step.
+
+\section{Learning from the Record}
+\label{sec:learning}
+A loop that only reacts finds each failure after it has happened. A loop that learns from its own record can raise likely failures before they happen. Process mining offers a direct route. It treats an event log, in which each event has a case, an activity and a time, as the raw material for analysis \cite{vanderAalst2016}. From such a log, process mining can discover how work actually flows, check how far it conforms to a stated model, and predict how running cases will end \cite{vanderAalst2016}. Scout Ahead's task graph produces exactly this kind of log. Conformance checking matches the \emph{check} step of the loop, and prediction is a basis for acting early.
+
+Proactive software agents are now reaching everyday users. Anthropic's Claude Duet, released in 2026, checks a person's connected accounts every few hours, messages them only when something needs attention, and checks with them before acting on their behalf \cite{AnthropicDuet2026}. This is the behaviour we want from the loop at scale. It should watch the record continuously, speak first when a failure is likely, and leave each important action to an accountable human owner. RQ3 asks how to measure such a system, and how to make it proactive without removing that owner.
+
+\section{Ethics and Accountability}
+\label{sec:ethics}
+A system that watches roads and warehouses raises ethical questions, not only technical ones. Lin, Abney and Bekey collected early work on the ethical, legal and social implications of robotics \cite{Lin2012}. A later volume uses autonomous cars as a central case, covering liability, psychology and trust \cite{Lin2017}. Wallach and Allen ask how robots can be designed to make moral decisions \cite{Wallach2009}. M\"uller's survey of the ethics of \ac{AI} and robotics covers privacy, surveillance, bias and the opacity of automated decisions \cite{Muller2020}.
+
+Three principles follow for Scout Ahead. First, sensing for compliance is also a form of surveillance, so the loop should collect only what the rule needs. Second, every automated response needs a human owner who can be held to account. Third, records should be open to the people they concern, so that a decision can be checked and challenged. RQ3 builds these principles into how the loop is measured.
+
+\section{Summary and Research Gap}
+\label{sec:gapsummary}
+The literature provides strong parts of the loop. Runtime verification checks traces against rules. Task allocation divides work between robots. Blackboards, knowledge graphs and stigmergy give many agents one shared record. Fog computing lets them store and act locally. \ac{HTN} planning breaks goals into tasks. \ac{SLAM} tells robots where they are. Air--ground teams combine wide sensing with ground action. Warehouse robots move goods at scale, digital twins mirror physical systems, and automated enforcement applies traffic rules without an officer. Process mining and proactive agents show how a record can be used to act before a failure, not only after it.
+
+These parts are usually studied separately. No framework that we have found connects them into one loop, in which heterogeneous agents sense and record, a system checks the record against a stated rule, a response follows, the system learns to act earlier, and every step has an owner and a time. Scout Ahead aims to fill this gap, first in a warehouse, then on the road, and eventually across a city.
