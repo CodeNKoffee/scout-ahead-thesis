@@ -7,4 +7,6 @@
 - [Source and wiki](https://github.com/CodeNKoffee/scout-ahead-thesis)
 - [Reading list](https://github.com/CodeNKoffee/scout-ahead-thesis/wiki/Reading-List)
 
+The site also looks at the loop from public policy, law, public safety, disaster response, transport planning, economics, privacy and society.
+
 Status: Chapters 1 to 3 are written, including a research plan for the UAE from 2027. We aim to publish the work as research papers. Not a submitted or examined thesis. Code: MIT. Text: CC BY 4.0.

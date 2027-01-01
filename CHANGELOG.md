@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Site section "The same loop, seen from other fields": policy, law, public safety, disaster response, cities, economics, privacy and society.
+
 ## [1.5.0] - 2026-12-13
 
 ### Changed

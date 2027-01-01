@@ -93,7 +93,7 @@ nav{display:flex;align-items:center;gap:16px;padding:22px 0}
 .mnav>div{overflow:hidden;display:flex;flex-direction:column}
 .mnav a{padding:12px 2px;border-bottom:1px solid var(--line);text-decoration:none;font-weight:600;opacity:0;transform:translateY(-6px);transition:opacity .4s var(--ease),transform .4s var(--ease),color .3s}
 .mnav.open{grid-template-rows:1fr}.mnav.open a{opacity:1;transform:none}
-.mnav.open a:nth-child(2){transition-delay:.04s}.mnav.open a:nth-child(3){transition-delay:.08s}.mnav.open a:nth-child(4){transition-delay:.12s}.mnav.open a:nth-child(5){transition-delay:.16s}
+.mnav.open a:nth-child(2){transition-delay:.04s}.mnav.open a:nth-child(3){transition-delay:.08s}.mnav.open a:nth-child(4){transition-delay:.12s}.mnav.open a:nth-child(5){transition-delay:.16s}.mnav.open a:nth-child(6){transition-delay:.2s}
 .mnav a:hover{color:var(--accent-ink)}
 .actions{display:flex;gap:10px;margin-left:24px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;font:600 .92rem/1 Inter,sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;transition:transform .45s var(--ease),box-shadow .45s var(--ease),background .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease)}
@@ -235,6 +235,11 @@ footer nav a{text-decoration:none}footer nav a:hover{color:var(--accent-ink)}
 .js [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease) var(--d,0s),transform .9s var(--ease) var(--d,0s)}
 .js [data-reveal].in{opacity:1;transform:none}
 
+@media (max-width:1060px){
+  .links{display:none}
+  .menu{display:inline-block}
+  .actions{margin-left:auto}
+}
 @media (max-width:900px){
   .links{display:none}
   .menu{display:inline-block}
@@ -274,6 +279,7 @@ footer nav a{text-decoration:none}footer nav a:hover{color:var(--accent-ink)}
     <a href="#idea">The idea</a>
     <a href="#dubai">Dubai-ing the System</a>
     <a href="#loop">The loop</a>
+    <a href="#fields">Other fields</a>
     <a href="#reading">Reading</a>
   </div>
   <div class="actions">
@@ -286,6 +292,7 @@ footer nav a{text-decoration:none}footer nav a:hover{color:var(--accent-ink)}
   <a href="#idea">The idea</a>
   <a href="#dubai">Dubai-ing the System</a>
   <a href="#loop">The loop</a>
+  <a href="#fields">Other fields</a>
   <a href="#reading">Reading</a>
   <a href="https://github.com/CodeNKoffee/scout-ahead-thesis">GitHub</a>
 </div></div>
@@ -539,6 +546,54 @@ footer nav a{text-decoration:none}footer nav a:hover{color:var(--accent-ink)}
   </div>
 </section>
 
+<section class="section" id="fields" data-reveal>
+  <p class="eyebrow">Beyond engineering</p>
+  <h2>The same loop, seen from other fields</h2>
+  <p class="muted" style="max-width:40em">Closing the gap is not only a robotics problem. Each field below raises its own concerns. These are the questions and safeguards we want the research to meet.</p>
+  <div class="where">
+    <div class="card" data-reveal><span class="tag">Public policy</span>
+      <h3>Who owns each step?</h3>
+      <p class="muted" style="margin:0">A rule is a policy only if someone must carry it out.</p>
+      <ul><li>Every step gets a named owner and a time limit.</li><li>A missed step escalates to the next owner.</li><li>Officials and vendors are on the record, not only the public.</li><li>We ask which rules are worth automating, and which need judgement.</li></ul>
+    </div>
+    <div class="card" data-reveal><span class="tag">Law</span>
+      <h3>Is it lawful to sense this?</h3>
+      <p class="muted" style="margin:0">Data and drones are regulated before any pilot starts.</p>
+      <ul><li>Egypt has a <a href="https://www.clydeco.com/fr/insights/2026/01/egypt-regulatory-update-on-data-privacy">personal data protection law</a>, with its regulations issued in 2025.</li><li>The UAE has a <a href="https://u.ae/about-the-uae/digital-uae/data/data-protection-laws">federal data protection law</a>.</li><li>Egypt requires a <a href="https://www.egyptindependent.com/new-law-prohibits-drone-use-without-defense-ministry-approval/">Defence Ministry licence for drones</a>.</li><li>So road work starts in simulation. Real data and flights need permission.</li></ul>
+    </div>
+    <div class="card" data-reveal><span class="tag">Public safety</span>
+      <h3>Policing with a check on it</h3>
+      <p class="muted" style="margin:0">A camera that fines people must also answer to them.</p>
+      <ul><li>A person approves each response.</li><li>A decision can be checked and challenged.</li><li>We measure whether help or action arrived, not only what was detected.</li></ul>
+    </div>
+    <div class="card" data-reveal><span class="tag">Disaster response</span>
+      <h3>Scouting before people go in</h3>
+      <p class="muted" style="margin:0">The same loop could serve rescue teams.</p>
+      <ul><li>A drone surveys damaged or steep ground first.</li><li>It marks routes and dangers for a robot or a rescue team.</li><li>This fits the <a href="https://www.undrr.org/publication/sendai-framework-Disaster-Risk-Reduction-2015-2030">Sendai Framework</a> aim of better preparedness.</li></ul>
+    </div>
+    <div class="card" data-reveal><span class="tag">Cities and transport</span>
+      <h3>Fix the street, not only the driver</h3>
+      <p class="muted" style="margin:0">Enforcement is one part of a safe road.</p>
+      <ul><li>The WHO <a href="https://www.who.int/news-room/fact-sheets/detail/road-traffic-Injuries">safe system approach</a> designs roads for human error.</li><li>Repeated violations at one place can point to a design fault.</li><li>The record should inform planners, not only fines.</li></ul>
+    </div>
+    <div class="card" data-reveal><span class="tag">Economics</span>
+      <h3>What does it cost to run?</h3>
+      <p class="muted" style="margin:0">A loop that costs more than it saves will not last.</p>
+      <ul><li>Compare cost per checked rule against manual follow-up.</li><li>Count maintenance, false alarms and human review time.</li><li>Start with cheap sensors and scans before robots.</li></ul>
+    </div>
+    <div class="card" data-reveal><span class="tag">Privacy and ethics</span>
+      <h3>Watching has limits</h3>
+      <p class="muted" style="margin:0">Sensing for compliance is also surveillance.</p>
+      <ul><li>Collect only what the rule needs.</li><li>Open records to the people they concern.</li><li>Where permission is missing, use synthetic or public data.</li></ul>
+    </div>
+    <div class="card" data-reveal><span class="tag">People and society</span>
+      <h3>Will people trust it?</h3>
+      <p class="muted" style="margin:0">A fair rule applied unevenly is not fair.</p>
+      <ul><li>Test whether some places or groups are watched more than others.</li><li>Ask how the work of clerks, officers and warehouse staff changes.</li><li>Let the people affected report a wrong record.</li></ul>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="questions" data-reveal>
   <p class="eyebrow">Research questions</p>
   <h2>What the thesis will answer</h2>
@@ -621,7 +676,7 @@ footer nav a{text-decoration:none}footer nav a:hover{color:var(--accent-ink)}
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) links.forEach(l => l.classList.toggle('active', l.hash === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  ['idea', 'dubai', 'loop', 'reading'].forEach(id => { const el = document.getElementById(id); if (el) spy.observe(el); });
+  ['idea', 'dubai', 'loop', 'fields', 'reading'].forEach(id => { const el = document.getElementById(id); if (el) spy.observe(el); });
 
   // Mobile menu
   const btn = document.querySelector('.menu'), panel = document.getElementById('mnav');
