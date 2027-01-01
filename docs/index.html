@@ -263,6 +263,15 @@ footer nav a{text-decoration:none}footer nav a:hover{color:var(--accent-ink)}
 @media (max-width:360px){nav .btn{padding:0 12px;font-size:.84rem}.logo{font-size:.98rem}}
 .logo,.btn{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js [data-reveal]{opacity:1;transform:none}.bar i{transform:none}.hero-art .swash{stroke-dashoffset:0}}
+.bgm{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 14px/1 inherit;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.14);cursor:pointer}
+.bgm i{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.bgm[aria-pressed="true"] i{background:var(--accent)}
+.bgm-box{position:fixed;left:16px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:60;width:220px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.14);font-size:12px;line-height:1.4}
+.bgm-box[hidden]{display:none}
+.bgm-box iframe{display:block;width:200px;height:200px;border:0;border-radius:8px}
+.bgm-box p{margin:8px 0 0}
+.bgm-box a{color:inherit;text-decoration:underline}
+@media print{.bgm,.bgm-box{display:none}}
 </style>
 </head>
 <body>
@@ -730,6 +739,24 @@ footer nav a{text-decoration:none}footer nav a:hover{color:var(--accent-ink)}
     });
     poster.addEventListener('click', load);
   });
+})();
+</script>
+<button class="bgm" type="button" aria-pressed="false" aria-controls="bgm-box"><i aria-hidden="true"></i><span>Play reading music</span></button>
+<div class="bgm-box" id="bgm-box" hidden>
+  <div id="bgm-slot"></div>
+  <p><a href="https://music.youtube.com/watch?v=9IOLNlm2-iM" target="_blank" rel="noopener">&ldquo;The Silent Survival&rdquo;</a> by Malik Tayyab Official. &#8471;&copy; 2020 Repute Agency. Played from YouTube.</p>
+</div>
+<script>
+(() => {
+  const b = document.querySelector('.bgm'), box = document.getElementById('bgm-box'), slot = document.getElementById('bgm-slot'), t = b.querySelector('span');
+  const set = on => {
+    box.hidden = !on;
+    b.setAttribute('aria-pressed', on);
+    t.textContent = on ? 'Stop music' : 'Play reading music';
+    slot.innerHTML = on ? '<iframe src="https://www.youtube-nocookie.com/embed/9IOLNlm2-iM?autoplay=1&loop=1&playlist=9IOLNlm2-iM&playsinline=1&rel=0" title="The Silent Survival by Malik Tayyab Official, YouTube player" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>' : '';
+  };
+  b.addEventListener('click', () => set(box.hidden));
+  document.querySelectorAll('[data-video]').forEach(v => v.addEventListener('click', () => set(false)));
 })();
 </script>
 </body>
